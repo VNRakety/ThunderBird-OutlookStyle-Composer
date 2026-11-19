@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>RibbonPen harness</title>
+  <link rel="stylesheet" href="../compose/inject.css">
+  <script>
+    // Giả lập API WebExtension của Betterbird để chạy compose script ngoài ứng dụng.
+    window.__rpLog = [];
+    const fakePort = {
+      _l: [],
+      onMessage: { addListener(f) { fakePort._l.push(f); } },
+      disconnect() { window.__rpLog.push({ action: 'disconnect' }); },
+      postMessage(m) {
+        window.__rpLog.push(m);
+        if (m.action === 'rpc') {
+          const results = {
+            getDetails: { isPlainText: false, priority: 'normal', returnReceipt: false, deliveryStatusNotification: false, deliveryFormat: 'auto' },
+            listTemplates: [{ id: 7, subject: 'Báo giá dịch vụ', folder: '' }],
+            getTemplate: { html: '<html><head><style>p{}</style></head><body><p>Kính gửi Quý khách,</p><p>Xin gửi báo giá.</p></body></html>' }
+          };
+          const result = m.cmd in results ? results[m.cmd] : true;
+          setTimeout(() => fakePort._l.forEach(f => f({ action: 'rpcResult', id: m.id, result })), 5);
+        }
+      }
+    };
+    window.browser = {
+      runtime: { getURL: p => new URL('../' + p, location.href).href, connect: () => fakePort },
+      storage: { local: {
+        _s: { fontFamily: 'Tahoma, Geneva, sans-serif', fontSize: '11',
+              snippets: [{ name: 'Chữ ký ngắn', html: '<div>Trân trọng,<br><b>Phòng kinh doanh</b></div>' }] },
+        async get(d) { return Object.assign({}, d, this._s); },
+        async set(v) { Object.assign(this._s, v); }
+      } }
+    };
+  </script>
+</head>
+<body>
+  <div>Xin chào anh/chị,</div>
+  <div><br></div>
+  <div>Đây là thư thử nghiệm cho <b>RibbonPen</b>.</div>
+  <blockquote type="cite"><div>Nội dung trích dẫn từ thư trước.</div></blockquote>
+  <div class="moz-signature">-- <br>Chữ ký</div>
+  <script>
+    // ?case=br  : các dòng nằm trực tiếp trong body, ngăn bằng <br> (kiểu soạn mặc định của Betterbird)
+    // ?case=divbr: các dòng nằm trong một <div>, ngăn bằng <br>
+    // ?case=divs : mỗi dòng một <div>
+    const CASES = {
+      br: 'Dòng một<br>Dòng hai<br>Dòng ba<br><br>Kết thư',
+      divbr: '<div>Dòng một<br>Dòng hai<br>Dòng ba</div><div><br></div><div>Kết thư</div>',
+      divs: '<div>Dòng một</div><div>Dòng hai</div><div>Dòng ba</div><div><br></div><div>Kết thư</div>'
+    };
+    const c = new URLSearchParams(location.search).get('case');
+    if (CASES[c]) document.body.innerHTML = CASES[c];
+  </script>
+  <script>
+    // ?nobundle : bỏ bundle để so sánh với cách nạp cũ (fetch + eval từng file)
+    if (!new URLSearchParams(location.search).has('nobundle'))
+      document.write('<script src="../compose/tinymce.bundle.js"><\/script>');
+  </script>
+  <script>
+    // ?hang : giả lập TinyMCE không bao giờ khởi tạo xong (thử chốt an toàn 15 s)
+    if (new URLSearchParams(location.search).has('hang') && typeof RP_TINYMCE_LOADER === 'function') {
+      const orig = RP_TINYMCE_LOADER;
+      RP_TINYMCE_LOADER = function () { orig(); tinymce.init = () => new Promise(() => {}); };
+    }
+  </script>
+  <script src="../compose/icons.js"></script>
+  <script src="../compose/ribbon.js"></script>
+  <script src="../compose/inject.js"></script>
+</body>
+</html>

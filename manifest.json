@@ -1,0 +1,49 @@
+{
+  "manifest_version": 2,
+  "name": "RibbonPen – TinyMCE + Ribbon",
+  "short_name": "RibbonPen",
+  "version": "0.5.1",
+  "description": "Thay trình soạn thư của Betterbird/Thunderbird bằng TinyMCE, điều khiển qua thanh ribbon kiểu Outlook.",
+  "author": "RibbonPen",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ribbonpen@local.addon",
+      "strict_min_version": "128.0"
+    }
+  },
+  "icons": {
+    "32": "icons/ribbonpen.svg",
+    "64": "icons/ribbonpen.svg"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": false
+  },
+  "permissions": [
+    "compose",
+    "compose.save",
+    "compose.send",
+    "accountsRead",
+    "messagesRead",
+    "storage",
+    "clipboardRead",
+    "clipboardWrite"
+  ],
+  "experiment_apis": {
+    "ribbonpenChrome": {
+      "schema": "experiments/chromecss/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["ribbonpenChrome"]],
+        "script": "experiments/chromecss/implementation.js"
+      }
+    }
+  },
+  "web_accessible_resources": [
+    "tinymce/*",
+    "compose/*"
+  ]
+}

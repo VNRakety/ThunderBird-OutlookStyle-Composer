@@ -1,0 +1,236 @@
+/* RibbonPen – CSS của ribbon (trong Shadow DOM).
+ * Bảng màu/tỷ lệ theo phong cách ThunderbirdComposeBar (Outlook ribbon). */
+:host { all: initial; display: block; }
+
+.rp-root, .rp-pop, .rp-ruler, .rp-rguide {
+  --rp-bg: #EEF0F3;
+  --rp-card: #FFFFFF;
+  --rp-text: #1D2330;
+  --rp-muted: #566173;
+  --rp-faint: #A2AAB6;
+  --rp-line: #DADFE6;
+  --rp-line2: #C3CAD4;
+  --rp-hover: rgba(20, 40, 80, 0.07);
+  --rp-pressed: #D8E4F7;
+  --rp-accent: #2F6FD1;
+  --rp-accent-weak: #E3ECFB;
+  --rp-danger: #C4262E;
+  --rp-h: #2F5496;
+  --rp-shadow: 0 10px 28px rgba(19, 30, 52, 0.18), 0 2px 6px rgba(19, 30, 52, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  .rp-root, .rp-pop, .rp-ruler, .rp-rguide {
+    --rp-bg: #2B2A33;
+    --rp-card: #1C1B22;
+    --rp-text: #E6E9EE;
+    --rp-muted: #A7AFBC;
+    --rp-faint: #6B7380;
+    --rp-line: #3A3F49;
+    --rp-line2: #4C525D;
+    --rp-hover: rgba(255, 255, 255, 0.09);
+    --rp-pressed: #3A4960;
+    --rp-accent: #86AEF7;
+    --rp-accent-weak: #2E3B52;
+    --rp-danger: #FF7B80;
+    --rp-h: #8FB0EA;
+  }
+}
+
+.rp-root {
+  display: flex; flex-direction: column;
+  background: var(--rp-bg); color: var(--rp-text);
+  font: 12px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif;
+  border-bottom: 1px solid var(--rp-line);
+  user-select: none; -moz-user-select: none;
+  padding-bottom: 6px;
+}
+.rp-root *, .rp-pop * { box-sizing: border-box; }
+button {
+  font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0;
+  cursor: default; text-align: inherit; appearance: none; min-width: 0; min-height: 0;
+}
+button:disabled { color: var(--rp-faint); }
+button:focus-visible { outline: 2px solid var(--rp-accent); outline-offset: 1px; }
+
+.rp-ic {
+  width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; overflow: visible; pointer-events: none;
+}
+.rp-ic.rp-lg { width: 26px; height: 26px; stroke-width: 1.45; }
+.rp-ic.rp-chev { width: 9px; height: 9px; stroke-width: 2.6; }
+.rp-ic.rp-red { color: var(--rp-danger); }
+.rp-ic.rp-accent { color: var(--rp-accent); }
+
+/* ── tab bar ── */
+.rp-tabbar { height: 32px; display: flex; align-items: stretch; padding: 0 8px; gap: 1px; }
+.rp-tab {
+  padding: 0 11px; font-size: 13px; position: relative; display: flex; align-items: center;
+  border-radius: 4px 4px 0 0; white-space: nowrap;
+}
+.rp-tab:hover { background: var(--rp-hover); }
+.rp-tab[aria-selected="true"] { color: var(--rp-accent); font-weight: 600; }
+.rp-tab[aria-selected="true"]::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 3px;
+  border-radius: 2px; background: var(--rp-accent);
+}
+.rp-filetab { color: var(--rp-accent); font-weight: 600; margin-inline-end: 2px; }
+.rp-filetab[aria-expanded="true"] { background: var(--rp-pressed); }
+.rp-spacer { flex: 1; }
+.rp-qat { display: flex; align-items: center; gap: 2px; }
+.rp-qb { width: 28px; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.rp-qb:hover:not(:disabled) { background: var(--rp-hover); }
+.rp-vsep { width: 1px; height: 16px; background: var(--rp-line2); margin: 0 6px; }
+.rp-native {
+  display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; margin-inline-start: 4px;
+  border-radius: 4px; border: 1px solid var(--rp-line2); color: var(--rp-muted); white-space: nowrap;
+}
+.rp-native:hover { background: var(--rp-hover); color: var(--rp-text); }
+.rp-send {
+  display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; margin-inline-end: 4px;
+  border-radius: 4px; background: var(--rp-accent); color: #fff; font-weight: 600;
+}
+@media (prefers-color-scheme: dark) { .rp-send { color: #10182A; } }
+.rp-send:hover { filter: brightness(1.08); }
+
+/* ── panel ── */
+.rp-panel { margin: 0 8px; }
+.rp-groups {
+  display: flex; align-items: stretch; min-height: 92px;
+  background: var(--rp-card); border: 1px solid var(--rp-line); border-radius: 8px;
+  padding: 4px 2px 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+}
+.rp-collapsed:not(.rp-peek) .rp-panel { display: none; }
+.rp-collapsed:not(.rp-peek) .rp-tab[aria-selected="true"] { color: inherit; font-weight: inherit; }
+.rp-collapsed:not(.rp-peek) .rp-tab[aria-selected="true"]::after { display: none; }
+.rp-collapsed { padding-bottom: 0; }
+.rp-peek .rp-panel { position: absolute; top: 32px; left: 0; right: 0; z-index: 5; box-shadow: var(--rp-shadow); border-radius: 8px; }
+
+.rp-group {
+  display: flex; flex-direction: column; flex: none; padding: 0 6px;
+  border-inline-end: 1px solid var(--rp-line);
+}
+.rp-group:last-child { border-inline-end: 0; }
+.rp-gbody { flex: 1; display: flex; align-items: flex-start; gap: 2px; }
+.rp-glabel { text-align: center; color: var(--rp-muted); font-size: 11px; padding: 2px 0 3px; white-space: nowrap; }
+.rp-col { display: flex; flex-direction: column; gap: 1px; justify-content: flex-start; }
+.rp-row { display: flex; align-items: center; gap: 1px; height: 30px; }
+.rp-hsep { width: 1px; height: 18px; background: var(--rp-line); margin: 0 3px; }
+
+.rp-btn { border-radius: 4px; display: flex; align-items: center; }
+.rp-btn:hover:not(:disabled) { background: var(--rp-hover); }
+.rp-btn[aria-pressed="true"] { background: var(--rp-pressed); color: var(--rp-accent); }
+.rp-btn[aria-expanded="true"] { background: var(--rp-pressed); }
+.rp-big {
+  flex-direction: column; justify-content: flex-start; gap: 3px;
+  width: auto; min-width: 52px; max-width: 78px; height: 66px; padding: 5px 4px 2px; text-align: center;
+}
+.rp-big .rp-label { white-space: normal; line-height: 1.15; display: flex; align-items: center; gap: 2px; justify-content: center; }
+.rp-big > .rp-chev { margin-top: -1px; }
+.rp-mid { height: 22px; gap: 6px; padding: 0 6px 0 4px; white-space: nowrap; }
+.rp-small { width: 28px; height: 26px; justify-content: center; gap: 1px; }
+.rp-small:has(.rp-chev) { width: 36px; }
+
+.rp-split { display: flex; border-radius: 4px; }
+.rp-split:hover { box-shadow: inset 0 0 0 1px var(--rp-line2); }
+.rp-split[aria-expanded="true"] { background: var(--rp-pressed); }
+.rp-split-big { flex-direction: column; }
+.rp-split-big > .rp-big { height: 46px; border-radius: 4px 4px 0 0; }
+.rp-arrow { justify-content: center; }
+.rp-arrow-big { height: 20px; width: 100%; border-radius: 0 0 4px 4px; }
+.rp-arrow-small, .rp-arrow-mid { width: 14px; height: 26px; border-radius: 0 4px 4px 0; }
+.rp-split-small > .rp-small { border-radius: 4px 0 0 4px; }
+
+.rp-colorbtn { flex-direction: column; justify-content: center; gap: 1px; }
+.rp-cbar { width: 16px; height: 4px; border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+
+.rp-combo {
+  height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  padding: 0 5px 0 7px; margin-inline-end: 3px;
+  background: var(--rp-card); border: 1px solid var(--rp-line2); border-radius: 4px;
+}
+.rp-combo:hover { border-color: var(--rp-accent); }
+.rp-ctext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* style gallery */
+.rp-gallery { display: flex; gap: 3px; padding-top: 2px; }
+.rp-gtile {
+  width: 66px; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid var(--rp-line); border-radius: 5px; background: var(--rp-card);
+}
+.rp-gtile:hover { border-color: var(--rp-accent); }
+.rp-gtile[aria-pressed="true"] { border-color: var(--rp-accent); box-shadow: inset 0 0 0 1px var(--rp-accent); background: var(--rp-accent-weak); }
+.rp-gsample { font-size: 13px; white-space: nowrap; }
+.rp-gname { font-size: 10.5px; color: var(--rp-muted); white-space: nowrap; }
+
+/* ── popup ── */
+.rp-pop {
+  position: fixed; z-index: 2147483000; min-width: 180px; max-height: 70vh; overflow-y: auto;
+  background: var(--rp-card); color: var(--rp-text); border: 1px solid var(--rp-line);
+  border-radius: 8px; box-shadow: var(--rp-shadow); padding: 4px;
+  font: 12px/1.35 "Segoe UI", system-ui, sans-serif;
+}
+.rp-menu { display: flex; flex-direction: column; }
+.rp-mi { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 2px; border-radius: 4px; white-space: nowrap; }
+.rp-mi:hover:not(:disabled) { background: var(--rp-hover); }
+.rp-mcheck { width: 16px; display: flex; justify-content: center; color: var(--rp-accent); }
+.rp-mpad { width: 16px; }
+.rp-mlabel { flex: 1; }
+.rp-kbd { color: var(--rp-muted); font-size: 11px; padding-inline-start: 16px; white-space: nowrap; }
+.rp-msep { height: 1px; background: var(--rp-line); margin: 4px 2px; }
+.rp-mhead { color: var(--rp-muted); font-size: 11px; font-weight: 600; padding: 4px 8px 3px; }
+
+.rp-sw { display: grid; grid-template-columns: repeat(var(--cols), 18px); gap: 3px; padding: 2px 8px 4px; }
+.rp-swc { width: 18px; height: 18px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+.rp-swc:hover { outline: 2px solid var(--rp-accent); outline-offset: 1px; }
+.rp-hidden-color { position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; }
+
+.rp-grid { display: grid; grid-template-columns: repeat(var(--cols), 16px); gap: 2px; padding: 2px 8px 6px; }
+.rp-gc { width: 16px; height: 16px; border: 1px solid var(--rp-line2); border-radius: 2px; background: var(--rp-card); }
+.rp-gc.on { background: var(--rp-accent-weak); border-color: var(--rp-accent); }
+
+/* ── thước kẻ ── */
+.rp-ruler {
+  position: relative; height: 24px; background: var(--rp-bg); color: var(--rp-muted);
+  border-bottom: 1px solid var(--rp-line); user-select: none; -moz-user-select: none;
+  font: 9px/1 "Segoe UI", system-ui, sans-serif; overflow: hidden;
+}
+.rp-ruler[hidden], .rp-rguide[hidden] { display: none; }
+.rp-rtrack { position: absolute; top: 4px; height: 14px; background: var(--rp-card); box-shadow: inset 0 0 0 1px var(--rp-line); }
+.rp-rticks { position: absolute; inset: 0; pointer-events: none; }
+.rp-rtick { position: absolute; top: 6px; width: 1px; height: 2px; background: var(--rp-faint); }
+.rp-rtick.rp-half { top: 5px; height: 4px; }
+.rp-rnum { position: absolute; top: 3px; transform: translateX(-50%); }
+.rp-rm { position: absolute; width: 11px; margin-left: -5.5px; background: var(--rp-muted); cursor: ew-resize; z-index: 1; }
+.rp-rm:hover { background: var(--rp-accent); }
+.rp-rm-first { top: -4px; height: 7px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.rp-rm-hang  { top: 8px; height: 7px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.rp-rm-left  { top: 15px; height: 5px; }
+.rp-rm-right { top: 8px; height: 7px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.rp-rguide { position: fixed; bottom: 0; width: 0; border-left: 1px dashed var(--rp-accent); pointer-events: none; z-index: 2147482000; }
+
+/* ── tay nắm đổi kích thước ảnh ── */
+.rp-imgbox { position: fixed; z-index: 2147482000; pointer-events: none; outline: 1px solid #2F6FD1; box-sizing: border-box; }
+.rp-imgbox[hidden] { display: none; }
+.rp-ih {
+  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box;
+  background: #fff; border: 1.5px solid #2F6FD1; border-radius: 2px; pointer-events: auto;
+}
+.rp-ih:hover { background: #2F6FD1; }
+.rp-ih-nw { left: 0; top: 0; cursor: nwse-resize; }
+.rp-ih-n  { left: 50%; top: 0; cursor: ns-resize; }
+.rp-ih-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.rp-ih-e  { left: 100%; top: 50%; cursor: ew-resize; }
+.rp-ih-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.rp-ih-s  { left: 50%; top: 100%; cursor: ns-resize; }
+.rp-ih-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.rp-ih-w  { left: 0; top: 50%; cursor: ew-resize; }
+.rp-imglabel {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); white-space: nowrap;
+  background: #1D2330; color: #fff; font: 11px/1 "Segoe UI", system-ui, sans-serif; padding: 3px 6px; border-radius: 4px;
+  opacity: 0; transition: opacity .1s;
+}
+.rp-imgbox:hover .rp-imglabel, .rp-imgbox:active .rp-imglabel { opacity: .92; }
+
+.rp-help table { border-collapse: collapse; margin: 0 6px 6px; }
+.rp-help td { padding: 3px 8px; white-space: nowrap; }
+.rp-help td.rp-kbd { padding-inline-start: 4px; font-family: Consolas, monospace; }

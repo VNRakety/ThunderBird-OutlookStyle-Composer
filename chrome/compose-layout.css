@@ -1,0 +1,78 @@
+/* RibbonPen – bố cục cửa sổ soạn thư: hộp đính kèm nằm góc phải phần tiêu đề.
+ * Chuyển từ userChrome.css của người dùng (phần "fix attachment").
+ * Được đăng ký làm USER_SHEET và chỉ áp dụng cho cửa sổ soạn thư. */
+@-moz-document url("chrome://messenger/content/messengercompose/messengercompose.xhtml") {
+
+/* 1. Giữ khung bao ngoài luôn rộng 100% để làm mốc neo sát mép phải */
+#composeContentBox,
+#MsgHeadersToolbar,
+#headers-box {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 2. Khi CÓ tệp đính kèm: thu hẹp các dòng nhập (From, To, Cc, Bcc, Subject) để nhường 290px bên phải */
+#MsgHeadersToolbar:has(#attachmentArea[open]) .address-row,
+#MsgHeadersToolbar:has(#attachmentArea[open]) #msgSubject,
+#MsgHeadersToolbar:has(#attachmentArea[open]) #top-gradient-box,
+#composeContentBox:has(#attachmentArea[open]) .address-row,
+#composeContentBox:has(#attachmentArea[open]) #subject-box,
+#composeContentBox:has(#attachments-box:not([collapsed="true"])) .address-row,
+#composeContentBox:has(#attachments-box:not([collapsed="true"])) #subject-box {
+  margin-right: 290px !important;
+  width: calc(100% - 290px) !important;
+  max-width: calc(100% - 290px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Dự phòng nếu theme Fluent bọc các dòng địa chỉ trong #addresses-box */
+#composeContentBox:has(#attachmentArea[open]) #addresses-box,
+#composeContentBox:has(#attachments-box:not([collapsed="true"])) #addresses-box {
+  margin-right: 290px !important;
+  width: calc(100% - 290px) !important;
+  box-sizing: border-box !important;
+}
+
+/* 3. Neo hộp đính kèm sát mép phải */
+#attachmentArea,
+#attachments-box {
+  position: absolute !important;
+  top: 4px !important;
+  right: 8px !important;
+  left: auto !important;
+  margin: 0 !important;
+  width: 275px !important;
+  min-width: 275px !important;
+  max-width: 275px !important;
+  max-height: 165px !important;
+  overflow-y: auto !important;
+  background-color: var(--lwt-accent-color, #ffffff) !important;
+  border: 1px solid rgba(128, 128, 128, 0.25) !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+  z-index: 50 !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* 4. Danh sách tệp bên trong bung đều */
+#attachmentBucket {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  position: static !important;
+  margin: 0 !important;
+}
+
+/* 5. Tự ẩn hộp khi không có tệp đính kèm */
+#attachmentArea[collapsed="true"],
+#attachments-box[collapsed="true"],
+#attachmentArea:not([open]) {
+  display: none !important;
+}
+
+}

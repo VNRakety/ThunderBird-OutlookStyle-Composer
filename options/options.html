@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>RibbonPen – Cài đặt</title>
+  <style>
+    :root { color-scheme: light dark; font: 13px/1.5 "Segoe UI", system-ui, sans-serif; }
+    body { margin: 16px; max-width: 620px; }
+    h1 { font-size: 16px; margin: 0 0 8px; }
+    h2 { font-size: 13px; margin: 18px 0 4px; padding-bottom: 3px; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+    label { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+    select, input[type=text], textarea, button { font: inherit; }
+    select, input[type=text] { padding: 2px 4px; }
+    .preview { margin: 6px 0 0; padding: 8px 10px; border: 1px dashed color-mix(in srgb, currentColor 30%, transparent); border-radius: 6px; }
+    .note { color: GrayText; font-size: 12px; }
+    #saved { position: fixed; top: 10px; right: 14px; color: #fff; background: #2F6FD1; padding: 2px 10px; border-radius: 10px; opacity: 0; transition: opacity .2s; }
+    #snippets { list-style: none; padding: 0; margin: 6px 0; }
+    #snippets li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+    #snippets li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #newSnippet { display: grid; gap: 6px; margin-top: 8px; }
+    textarea { min-height: 70px; resize: vertical; }
+  </style>
+</head>
+<body>
+  <h1>RibbonPen</h1>
+  <span id="saved">Đã lưu</span>
+
+  <h2>Phông chữ mặc định</h2>
+  <label>Phông
+    <select id="fontFamily">
+      <option value="">Theo Betterbird</option>
+      <option value="Arial, Helvetica, sans-serif">Arial</option>
+      <option value="Calibri, Carlito, sans-serif">Calibri</option>
+      <option value="Cambria, Caladea, serif">Cambria</option>
+      <option value='Consolas, "Courier New", monospace'>Consolas</option>
+      <option value='"Courier New", Courier, monospace'>Courier New</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value='"Segoe UI", system-ui, sans-serif'>Segoe UI</option>
+      <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+      <option value='"Times New Roman", Times, serif'>Times New Roman</option>
+      <option value='"Trebuchet MS", sans-serif'>Trebuchet MS</option>
+      <option value="Verdana, Geneva, sans-serif">Verdana</option>
+    </select>
+  </label>
+  <label>Cỡ chữ
+    <select id="fontSize">
+      <option value="">Theo Betterbird</option>
+      <option>8</option><option>9</option><option>10</option><option>10.5</option><option>11</option>
+      <option>12</option><option>13</option><option>14</option><option>16</option><option>18</option>
+      <option>20</option><option>24</option>
+    </select> pt
+  </label>
+  <div class="preview" id="preview">Xin chào, đây là phông chữ mặc định khi soạn thư. AaBbCc 0123</div>
+  <p class="note">Áp dụng cho thư mới mở sau khi lưu, và được giữ khi gửi để người nhận thấy đúng phông.</p>
+
+  <h2>Giao diện</h2>
+  <label><input type="checkbox" id="hideNativeToolbar"> Ẩn thanh định dạng gốc của Betterbird khi ribbon đang bật</label>
+  <label><input type="checkbox" id="layoutFix"> Đặt hộp tệp đính kèm ở góc phải phần tiêu đề</label>
+  <label><input type="checkbox" id="collapsed"> Thu gọn ribbon khi mở cửa sổ soạn thư</label>
+  <label><input type="checkbox" id="ruler"> Hiện thước kẻ (kéo các mốc để căn lề đoạn văn, như Outlook)</label>
+  <label><input type="checkbox" id="quickbars"> Hiện thanh định dạng nhanh khi bôi đen văn bản</label>
+  <label>Tab mở sẵn
+    <select id="startTab">
+      <option value="home">Trang chủ</option><option value="insert">Chèn</option>
+      <option value="format">Định dạng</option><option value="options">Tùy chọn</option><option value="review">Xem lại</option>
+    </select>
+  </label>
+  <label>Ngôn ngữ hộp thoại TinyMCE
+    <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+  </label>
+
+  <h2>Mẫu nhanh (Chèn → Chèn mẫu)</h2>
+  <ul id="snippets"></ul>
+  <div id="newSnippet">
+    <input type="text" id="snipName" placeholder="Tên mẫu, ví dụ: Lời chào khách hàng">
+    <textarea id="snipBody" placeholder="Nội dung (văn bản thường hoặc HTML)"></textarea>
+    <div><button id="snipAdd">Thêm mẫu nhanh</button></div>
+  </div>
+  <p class="note">Mẹo: trong cửa sổ soạn thư, bôi đen nội dung rồi chọn Chèn → Chèn mẫu → "Lưu vùng chọn thành mẫu nhanh…".
+    Mẫu trong thư mục Mẫu (Templates) của Betterbird cũng hiện trong cùng menu.</p>
+
+  <p class="note">TinyMCE © Tiny Technologies (GPL-2.0-or-later). Biểu tượng Lucide (ISC).</p>
+  <script src="options.js"></script>
+</body>
+</html>

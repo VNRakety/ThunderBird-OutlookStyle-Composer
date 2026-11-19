@@ -1,0 +1,4 @@
+# File sinh ra khi đóng gói (build.ps1 -> tools/bundle.ps1)
+compose/tinymce.bundle.js
+*.xpi
+node_modules/

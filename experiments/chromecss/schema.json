@@ -1,0 +1,36 @@
+[
+  {
+    "namespace": "ribbonpenChrome",
+    "description": "Điều chỉnh giao diện cửa sổ soạn thư (chrome) cho RibbonPen.",
+    "functions": [
+      {
+        "name": "setLayoutCss",
+        "type": "function",
+        "async": true,
+        "description": "Bật (truyền nội dung CSS) hoặc tắt (chuỗi rỗng) stylesheet bố cục.",
+        "parameters": [
+          { "name": "css", "type": "string" }
+        ]
+      },
+      {
+        "name": "setFormatToolbarHidden",
+        "type": "function",
+        "async": true,
+        "description": "Ẩn/hiện thanh định dạng gốc (#FormatToolbox) của một cửa sổ soạn thư.",
+        "parameters": [
+          { "name": "tabId", "type": "integer", "minimum": 0 },
+          { "name": "hidden", "type": "boolean" }
+        ]
+      },
+      {
+        "name": "showComposeToolbar",
+        "type": "function",
+        "async": true,
+        "description": "Hiện thanh Composition Toolbar (chứa nút Send) cho cửa sổ soạn thư này nếu đang bị tắt.",
+        "parameters": [
+          { "name": "tabId", "type": "integer", "minimum": 0 }
+        ]
+      }
+    ]
+  }
+]
