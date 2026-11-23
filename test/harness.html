@@ -17,6 +17,7 @@
           const results = {
             getDetails: { isPlainText: false, priority: 'normal', returnReceipt: false, deliveryStatusNotification: false, deliveryFormat: 'auto' },
             listTemplates: [{ id: 7, subject: 'Báo giá dịch vụ', folder: '' }],
+            readClipboard: window.__fakeClip || { html: '<p>Dán thử <b>đậm</b></p>', text: 'Dán thử đậm', image: '' },
             getTemplate: { html: '<html><head><style>p{}</style></head><body><p>Kính gửi Quý khách,</p><p>Xin gửi báo giá.</p></body></html>' }
           };
           const result = m.cmd in results ? results[m.cmd] : true;

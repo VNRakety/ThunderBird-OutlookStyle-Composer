@@ -14,6 +14,7 @@ An add-on that replaces the Betterbird/Thunderbird compose editor with **TinyMCE
 - **Ruler** with draggable markers for first-line indent, hanging indent, left and right margins.
 - **Context menu** for text, links, images and tables. Shift + right-click opens the native menu (spelling suggestions).
 - **Quick templates**: insert from the Betterbird Templates folder or from RibbonPen's own quick snippets.
+- **Paste button** reads the system clipboard (text, HTML and images, including screenshots) through the add-on's Experiment API. It reads only when you click Paste, and nothing is stored or sent anywhere.
 - Default font and size; hides the native formatting toolbar while the ribbon is active.
 - **Native editor** button to switch back to Betterbird's own editor (for example, to insert or paste images with the native feature).
 - Fixes the attachment-pane layout in the compose window (can be turned off in Settings).
@@ -88,6 +89,7 @@ Add-on thay trình soạn thư của Betterbird/Thunderbird bằng **TinyMCE 8**
 - **Thước kẻ** kéo mốc để căn lề, thụt dòng đầu, thụt treo, lề phải.
 - **Menu chuột phải** theo ngữ cảnh (văn bản, liên kết, ảnh, bảng). Shift + chuột phải để mở menu gốc (gợi ý chính tả).
 - **Chèn mẫu nhanh**: mẫu trong thư mục Templates của Betterbird và mẫu nhanh của RibbonPen.
+- **Nút Dán** đọc bộ nhớ tạm hệ thống (văn bản, HTML và hình ảnh, kể cả ảnh chụp màn hình) qua Experiment API của add-on. Chỉ đọc khi bạn bấm Dán, không lưu và không gửi đi đâu.
 - Phông chữ và cỡ chữ mặc định; ẩn thanh định dạng gốc khi ribbon đang bật.
 - Nút **Trình soạn gốc** để quay về trình soạn của Betterbird (ví dụ khi cần chèn/dán ảnh bằng chức năng gốc).
 - Sửa bố cục hộp tệp đính kèm trong cửa sổ soạn thư (có thể tắt trong Cài đặt).

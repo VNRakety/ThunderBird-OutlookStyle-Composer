@@ -16,8 +16,10 @@
 }
 
 /* 2. Khi CÓ tệp đính kèm: thu hẹp các dòng nhập (From, To, Cc, Bcc, Subject) để nhường 290px bên phải */
+/* Lưu ý: KHÔNG áp quy tắc này cho #msgSubject (nằm trong #subject-box) – nếu không ô Subject
+ * bị thu hẹp 2 lần (2 × 290px) và ngắn hơn To/Cc/Bcc. */
 #MsgHeadersToolbar:has(#attachmentArea[open]) .address-row,
-#MsgHeadersToolbar:has(#attachmentArea[open]) #msgSubject,
+#MsgHeadersToolbar:has(#attachmentArea[open]) #subject-box,
 #MsgHeadersToolbar:has(#attachmentArea[open]) #top-gradient-box,
 #composeContentBox:has(#attachmentArea[open]) .address-row,
 #composeContentBox:has(#attachmentArea[open]) #subject-box,

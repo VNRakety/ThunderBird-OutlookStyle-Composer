@@ -83,6 +83,11 @@ Add-on cho **Betterbird 153.6** (cũng chạy được trên Thunderbird 128 tr�
 
 19. **Kéo thả đổi kích thước ảnh**: chọn ảnh sẽ hiện khung xanh cùng 8 tay nắm, kèm nhãn kích thước (rộng × cao). Kéo góc để giữ tỷ lệ (giữ Shift để kéo tự do); kéo cạnh để đổi một chiều. Kích thước được ghi vào `width`/`height` và `style`, nên người nhận thấy đúng. Chuột phải vào ảnh có thêm mục "Kích thước gốc". Tay nắm này của RibbonPen, nằm trong Shadow DOM, không phụ thuộc tay nắm của TinyMCE.
 
+**Bản 0.5.2**
+
+20. **Ô Subject rộng bằng To/Cc/Bcc**: quy tắc CSS bố cục trước đây thu hẹp ô Subject hai lần (cả `#subject-box` lẫn `#msgSubject` bên trong), nên ngắn hơn các ô khác đúng 2 × 290 px. Đã bỏ phần thừa.
+21. **Dán từ bộ nhớ tạm** (nút Dán, menu chuột phải, Dán văn bản thuần): đọc bằng quyền hệ thống qua Experiment `readClipboard` (văn bản, HTML và hình ảnh). Bấm Dán khi bộ nhớ tạm chỉ có ảnh (chụp màn hình, sao chép ảnh) thì chèn ảnh nhúng. Clipboard API của trình duyệt chỉ còn làm dự phòng. Không cần cấp thêm quyền: Experiment đã có quyền truy cập đầy đủ khi cài; add-on chỉ đọc khi bạn bấm Dán, không lưu và không gửi đi đâu.
+
 **Giai đoạn 2 (đề xuất)**: chèn và chọn chữ ký theo danh tính, Quick Parts (mẫu đoạn văn), kiểu chữ tự định nghĩa, nhớ màu gần đây, phím Alt hiện gợi ý phím tắt (KeyTips).
 
 **Giai đoạn 3 (đề xuất)**: thêm một Experiment nhỏ để:
@@ -113,7 +118,7 @@ RibbonPen/
 ## 5. Cài vào Betterbird
 
 1. Mở **Công cụ → Tiện ích bổ sung và giao diện** (Add-ons and Themes).
-2. Bấm biểu tượng bánh răng, chọn **Cài đặt tiện ích bổ sung từ tệp…** (Install Add-on From File…), rồi chọn `RibbonPen-0.5.1.xpi`. Vì add-on có Experiment, Betterbird sẽ hỏi cấp quyền truy cập toàn bộ; hãy đồng ý.
+2. Bấm biểu tượng bánh răng, chọn **Cài đặt tiện ích bổ sung từ tệp…** (Install Add-on From File…), rồi chọn `RibbonPen-0.5.2.xpi`. Vì add-on có Experiment, Betterbird sẽ hỏi cấp quyền truy cập toàn bộ; hãy đồng ý.
    Nếu `userChrome.css` vẫn giữ khối "fix attachment" thì hai bản CSS trùng nhau nhưng không gây xung đột. Có thể xóa khối đó khỏi `userChrome.css` để chỉ còn một nơi quản lý.
 3. Nếu Betterbird báo add-on *chưa được ký*: vào **Cài đặt → Chung → Trình chỉnh sửa cấu hình** (Config Editor), đặt `xpinstall.signatures.required` = `false`, rồi cài lại. Cách khác: nạp tạm qua **Gỡ lỗi tiện ích** (Debug Add-ons) → *Load Temporary Add-on* → chọn `manifest.json`.
 4. Mở cửa sổ soạn thư mới (định dạng HTML). Ribbon xuất hiện phía trên vùng nội dung.

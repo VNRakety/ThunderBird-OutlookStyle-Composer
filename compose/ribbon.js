@@ -336,8 +336,27 @@ var RibbonPen = (function () {
     });
     ed.on('keydown', e => { if (e.key === 'Escape' && painter.on) painterSet(false); });
 
+    const insertPastedImage = url => ed.insertContent('<img src="' + url + '" alt="" style="max-width:100%;height:auto">');
     async function paste(plain) {
       restore();
+      // Cách chính: đọc bộ nhớ tạm hệ thống qua Experiment (văn bản, HTML và hình ảnh, không cần cấp quyền thêm).
+      try {
+        const cb = await rpc('readClipboard');
+        if (cb && typeof cb === 'object') {
+          const hasText = !!(cb.text && cb.text.trim());
+          if (cb.image && !hasText) { insertPastedImage(cb.image); return; }   // chụp màn hình / sao chép ảnh
+          if (!plain && cb.html && cb.html.trim()) { ed.execCommand('mceInsertClipboardContent', false, { html: cb.html }); return; }
+          if (hasText) { ed.execCommand('mceInsertClipboardContent', false, { text: cb.text }); return; }
+          if (plain && cb.html && cb.html.trim()) {
+            const t = new DOMParser().parseFromString(cb.html, 'text/html').body.textContent || '';
+            if (t.trim()) { ed.execCommand('mceInsertClipboardContent', false, { text: t }); return; }
+          }
+          if (cb.image) { insertPastedImage(cb.image); return; }
+          ed.notificationManager.open({ text: 'Bộ nhớ tạm đang trống.', type: 'info', timeout: 2500 });
+          return;
+        }
+      } catch (e) { console.warn('[RibbonPen] readClipboard (experiment):', e); }
+      // Dự phòng: Clipboard API của trình duyệt.
       try {
         if (!plain && navigator.clipboard.read) {
           const items = await navigator.clipboard.read();

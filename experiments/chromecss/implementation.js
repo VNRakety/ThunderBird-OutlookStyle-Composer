@@ -52,6 +52,61 @@ function rpShowComposeToolbar(win, show) {
   return true;
 }
 
+// ── Đọc bộ nhớ tạm (clipboard) bằng quyền hệ thống ────────────────────────
+// navigator.clipboard.read() trong content script của cửa sổ soạn thư thường bị chặn.
+// Experiment chạy ở tiến trình cha nên đọc thẳng được văn bản, HTML và hình ảnh.
+// Chỉ đọc khi người dùng bấm Dán trong ribbon; không lưu và không gửi đi đâu.
+const RP_B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function rpBase64(bin) {
+  let out = '';
+  for (let i = 0; i < bin.length; i += 3) {
+    const a = bin.charCodeAt(i), b = bin.charCodeAt(i + 1), c = bin.charCodeAt(i + 2);
+    out += RP_B64[a >> 2] + RP_B64[((a & 3) << 4) | ((b || 0) >> 4)] +
+      (i + 1 < bin.length ? RP_B64[((b & 15) << 2) | ((c || 0) >> 6)] : '=') +
+      (i + 2 < bin.length ? RP_B64[c & 63] : '=');
+  }
+  return out;
+}
+
+function rpClipboardFlavor(flavor) {
+  const clip = Services.clipboard;
+  const which = clip.kGlobalClipboard;
+  try { if (!clip.hasDataMatchingFlavors([flavor], which)) return null; } catch (_) { /* thử đọc luôn */ }
+  const trans = Cc['@mozilla.org/widget/transferable;1'].createInstance(Ci.nsITransferable);
+  trans.init(null);
+  trans.addDataFlavor(flavor);
+  clip.getData(trans, which);
+  const o = {};
+  let data;
+  try { data = trans.getTransferData(flavor, o); } catch (_) { data = null; }
+  return data || o.value || null;
+}
+
+function rpReadClipboard() {
+  const out = { html: '', text: '', image: '' };
+  for (const [key, flavor] of [['html', 'text/html'], ['text', 'text/plain']]) {
+    try {
+      const d = rpClipboardFlavor(flavor);
+      if (d) out[key] = d.QueryInterface(Ci.nsISupportsString).data || '';
+    } catch (_) { /* bỏ qua định dạng này */ }
+  }
+  for (const flavor of ['image/png', 'image/jpeg', 'image/gif']) {
+    try {
+      const d = rpClipboardFlavor(flavor);
+      if (!d) continue;
+      const stream = d.QueryInterface(Ci.nsIInputStream);
+      const bis = Cc['@mozilla.org/binaryinputstream;1'].createInstance(Ci.nsIBinaryInputStream);
+      bis.setInputStream(stream);
+      const n = bis.available();
+      if (n > 0 && n <= 40 * 1024 * 1024) {
+        out.image = 'data:' + flavor + ';base64,' + rpBase64(bis.readBytes(n));
+        break;
+      }
+    } catch (_) { /* thử định dạng ảnh kế tiếp */ }
+  }
+  return out;
+}
+
 function rpWindowForTab(context, tabId) {
   const tab = context.extension.tabManager.get(tabId);
   let win = tab && tab.nativeTab;
@@ -86,6 +141,9 @@ var ribbonpenChrome = class extends ExtensionCommon.ExtensionAPI {
         },
         async showComposeToolbar(tabId) {
           return rpShowComposeToolbar(rpWindowForTab(context, tabId), true);
+        },
+        async readClipboard() {
+          return rpReadClipboard();
         }
       }
     };

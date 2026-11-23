@@ -78,6 +78,8 @@ async function handleRpc(tabId, cmd, args) {
       }
       return files.length;
     }
+    case 'readClipboard':
+      return messenger.ribbonpenChrome.readClipboard();
     case 'openUrl': {
       const url = String(args.url || '');
       if (!/^(https?|mailto):/i.test(url)) throw new Error('Liên kết không hỗ trợ: ' + url);

@@ -30,6 +30,13 @@
         "parameters": [
           { "name": "tabId", "type": "integer", "minimum": 0 }
         ]
+      },
+      {
+        "name": "readClipboard",
+        "type": "function",
+        "async": true,
+        "description": "Đọc bộ nhớ tạm hệ thống: trả về { html, text, image } (image là data URL nếu bộ nhớ tạm chứa hình).",
+        "parameters": []
       }
     ]
   }
