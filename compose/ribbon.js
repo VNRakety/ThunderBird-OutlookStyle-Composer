@@ -337,6 +337,58 @@ var RibbonPen = (function () {
     ed.on('keydown', e => { if (e.key === 'Escape' && painter.on) painterSet(false); });
 
     const insertPastedImage = url => ed.insertContent('<img src="' + url + '" alt="" style="max-width:100%;height:auto">');
+
+    // ── Ctrl+V: dán ảnh đúng vị trí con trỏ ────────────────────────────────
+    // Betterbird/Gecko có thể tự xử lý lệnh dán ảnh và chèn vào ĐẦU thư (không theo con trỏ trong vùng soạn).
+    // Ở đây ta chặn ở pha capture, ghi nhớ vị trí con trỏ, rồi tự chèn ảnh vào đúng chỗ đó.
+    // Văn bản/HTML (có chữ) vẫn do TinyMCE xử lý như bình thường.
+    const rngValid = r => { const b = ed.getBody(); return !!r && b.contains(r.startContainer) && b.contains(r.endContainer); };
+    ed.getDoc().addEventListener('paste', e => {
+      if (e.defaultPrevented) return;
+      const origin = e.composedPath ? e.composedPath()[0] : e.target;
+      if (origin && origin.closest && origin.closest('input, textarea, select')) return;   // ô nhập trong ribbon: dán bình thường
+      const body = ed.getBody();
+      const inEditor = !!(e.target && body.contains(e.target));
+      if (!inEditor) {
+        // Tiêu điểm đang ở ngoài vùng soạn: lệnh dán mặc định sẽ rơi vào đầu thư -> dán vào vị trí con trỏ đã nhớ.
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        paste(false);
+        return;
+      }
+      const cd = e.clipboardData;
+      if (!cd) return;
+      const types = Array.from(cd.types || []);
+      const hasText = types.includes('text/plain') && !!(cd.getData('text/plain') || '').trim();
+      const hasHtml = types.includes('text/html') && !!(cd.getData('text/html') || '').trim();
+      const files = Array.from(cd.files || []).filter(f => /^image\//i.test(f.type));
+      if (hasText) return;                       // có chữ -> TinyMCE xử lý
+      if (!files.length && hasHtml) return;      // HTML không kèm ảnh nhị phân -> TinyMCE xử lý
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      const rng = ed.selection.getRng().cloneRange();   // con trỏ ngay lúc dán
+      (async () => {
+        try {
+          const urls = [];
+          for (const f of files) urls.push(await ctx.toDataUrl(f));
+          if (!urls.length) {                     // clipboardData không lộ ảnh -> đọc bộ nhớ tạm hệ thống
+            const cb = await rpc('readClipboard');
+            if (cb && typeof cb === 'object' && cb.image) urls.push(cb.image);
+            else if (cb && typeof cb === 'object' && (cb.html || cb.text)) {
+              if (rngValid(rng)) ed.selection.setRng(rng);
+              ed.execCommand('mceInsertClipboardContent', false, cb.html ? { html: cb.html } : { text: cb.text });
+              return;
+            }
+          }
+          if (!urls.length) return;
+          if (!ed.hasFocus()) ed.focus();
+          if (rngValid(rng)) ed.selection.setRng(rng);
+          ed.undoManager.transact(() => { for (const u of urls) insertPastedImage(u); });
+          ed.nodeChanged();
+        } catch (err) {
+          console.warn('[RibbonPen] dán ảnh:', err);
+          ed.notificationManager.open({ text: 'Không dán được ảnh: ' + (err && err.message || err), type: 'warning', timeout: 4000 });
+        }
+      })();
+    }, true);
     async function paste(plain) {
       restore();
       // Cách chính: đọc bộ nhớ tạm hệ thống qua Experiment (văn bản, HTML và hình ảnh, không cần cấp quyền thêm).
