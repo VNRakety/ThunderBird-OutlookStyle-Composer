@@ -92,6 +92,12 @@ Add-on cho **Betterbird 153.6** (cũng chạy được trên Thunderbird 128 tr�
 
 22. **Ctrl+V dán ảnh đúng vị trí con trỏ**: trước đây ảnh có thể bị chèn vào đầu thư (lệnh dán ảnh mặc định của Betterbird không theo con trỏ trong vùng soạn). Giờ ribbon chặn lệnh dán ở pha capture khi bộ nhớ tạm chỉ có ảnh, ghi nhớ vị trí con trỏ rồi tự chèn ảnh vào đúng chỗ đó. Nếu `clipboardData` không lộ ảnh thì đọc qua Experiment `readClipboard`. Khi tiêu điểm đang ở ngoài vùng soạn, ảnh cũng được dán vào vị trí con trỏ đã nhớ. Dán có chữ hoặc HTML vẫn do TinyMCE xử lý như cũ; ô nhập trong ribbon không bị ảnh hưởng.
 
+**Bản 0.6.0**
+
+23. **Kéo viền bảng như Outlook**: bộ kéo viền riêng thay cho thanh kéo cột của TinyMCE (hầu như không chạy trong Gecko). Di chuột lên viền thì con trỏ đổi thành mũi tên kéo. Viền giữa hai cột đổi độ rộng hai cột kề nhau, bảng giữ nguyên độ rộng. Viền phải cùng đổi độ rộng bảng. Viền dưới một hàng đổi chiều cao hàng đó. Hỗ trợ ô gộp (colspan/rowspan). Độ rộng ghi bằng px trên từng ô và trên bảng để Outlook hiển thị đúng; mỗi lần kéo hoàn tác được bằng Ctrl+Z. Bảng mới không còn dùng `<colgroup>`.
+24. **Định dạng khi chọn nhiều ô bảng**: trước đây bấm nút trên ribbon sẽ đặt lại vùng chọn về một ô, nên định dạng chỉ áp vào ô đầu hoặc ô cuối. Giờ khi đang chọn từ 2 ô trở lên, ribbon giữ nguyên vùng chọn; đậm, nghiêng, phông, cỡ chữ, màu, căn lề, tô nền, khung viền áp cho mọi ô. Menu chuột phải trong vùng ô đã chọn cũng không làm mất vùng chọn.
+25. **Dán đúng chỗ sau khi chuyển ứng dụng**: khi cửa sổ mất tiêu điểm, ribbon nhớ vị trí con trỏ. Quay lại mà chưa bấm chuột thì con trỏ được đặt về chỗ cũ, và lệnh dán (văn bản, bảng, ảnh) hoặc gõ phím đi vào đúng vị trí đó thay vì đầu thư. Bấm chuột vào chỗ khác thì bỏ vị trí đã nhớ.
+
 **Giai đoạn 2 (đề xuất)**: chèn và chọn chữ ký theo danh tính, Quick Parts (mẫu đoạn văn), kiểu chữ tự định nghĩa, nhớ màu gần đây, phím Alt hiện gợi ý phím tắt (KeyTips).
 
 **Giai đoạn 3 (đề xuất)**: thêm một Experiment nhỏ để:
@@ -122,7 +128,7 @@ RibbonPen/
 ## 5. Cài vào Betterbird
 
 1. Mở **Công cụ → Tiện ích bổ sung và giao diện** (Add-ons and Themes).
-2. Bấm biểu tượng bánh răng, chọn **Cài đặt tiện ích bổ sung từ tệp…** (Install Add-on From File…), rồi chọn `RibbonPen-0.5.3.xpi`. Vì add-on có Experiment, Betterbird sẽ hỏi cấp quyền truy cập toàn bộ; hãy đồng ý.
+2. Bấm biểu tượng bánh răng, chọn **Cài đặt tiện ích bổ sung từ tệp…** (Install Add-on From File…), rồi chọn `RibbonPen-0.6.0.xpi`. Vì add-on có Experiment, Betterbird sẽ hỏi cấp quyền truy cập toàn bộ; hãy đồng ý.
    Nếu `userChrome.css` vẫn giữ khối "fix attachment" thì hai bản CSS trùng nhau nhưng không gây xung đột. Có thể xóa khối đó khỏi `userChrome.css` để chỉ còn một nơi quản lý.
 3. Nếu Betterbird báo add-on *chưa được ký*: vào **Cài đặt → Chung → Trình chỉnh sửa cấu hình** (Config Editor), đặt `xpinstall.signatures.required` = `false`, rồi cài lại. Cách khác: nạp tạm qua **Gỡ lỗi tiện ích** (Debug Add-ons) → *Load Temporary Add-on* → chọn `manifest.json`.
 4. Mở cửa sổ soạn thư mới (định dạng HTML). Ribbon xuất hiện phía trên vùng nội dung.

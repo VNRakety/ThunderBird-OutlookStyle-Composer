@@ -46,6 +46,10 @@ html[data-rp-active] #rp-content blockquote[type="cite"] {
   margin: 0.4em 0 0.4em 4px; padding: 0 0 0 10px; border-left: 2px solid #729fcf;
 }
 html[data-rp-active].rp-painting #rp-content { cursor: copy; }
+/* Kéo viền bảng (ribbon.js) */
+html[data-rp-active].rp-col-resize, html[data-rp-active].rp-col-resize * { cursor: col-resize !important; }
+html[data-rp-active].rp-row-resize, html[data-rp-active].rp-row-resize * { cursor: row-resize !important; }
+html[data-rp-active].rp-tbl-dragging #rp-content { user-select: none; -moz-user-select: none; }
 
 #_rp_loading {
   position: fixed; top: 0; left: 0; right: 0; z-index: 2147483647;

@@ -92,22 +92,94 @@ var RibbonPen = (function () {
     //  dù người dùng vừa bôi đen nhiều dòng -> trước đây ribbon dùng vị trí con trỏ cũ,
     //  khiến bullet/đánh số chỉ áp vào một dòng.)
     let ribbonBusy = false;
+    // Vị trí con trỏ lúc cửa sổ mất tiêu điểm (chuyển sang ứng dụng khác). Khi quay lại mà chưa bấm chuột,
+    // Gecko có thể đặt lại con trỏ về đầu thư -> dùng vị trí này cho lần dán/gõ tiếp theo.
+    let blurRng = null;
     function captureSel() {
       try {
+        if (blurRng) return;                       // đang ở ứng dụng khác / vừa quay lại: giữ vị trí cũ
         const sel = ed.getDoc().getSelection();
         if (!sel || !sel.rangeCount) return;
-        const r = sel.getRangeAt(0);
+        let r = sel.getRangeAt(0);
+        if (sel.rangeCount > 1) {
+          // Gecko: chọn nhiều ô bảng = nhiều range -> gộp từ đầu range đầu tới cuối range cuối
+          const last = sel.getRangeAt(sel.rangeCount - 1);
+          const j = ed.getDoc().createRange();
+          j.setStart(r.startContainer, r.startOffset);
+          j.setEnd(last.endContainer, last.endOffset);
+          r = j;
+        }
         if (ed.getBody().contains(r.commonAncestorContainer)) lastRng = r.cloneRange();
       } catch (_) {}
     }
     ed.getDoc().addEventListener('selectionchange', () => { if (!ribbonBusy) captureSel(); });
     ed.on('NodeChange keyup mouseup', () => { if (!ribbonBusy) captureSel(); });
+    // Ô bảng đang được chọn (từ 2 ô trở lên): vùng chọn giả của TinyMCE hoặc nhiều range của Gecko.
+    function selCells() {
+      const body = ed.getBody();
+      let cells = Array.from(body.querySelectorAll('td[data-mce-selected],th[data-mce-selected]'));
+      if (cells.length > 1) return cells;
+      cells = [];
+      try {
+        const sel = ed.getDoc().getSelection();
+        if (sel && sel.rangeCount > 1) {
+          for (let i = 0; i < sel.rangeCount; i++) {
+            const r = sel.getRangeAt(i);
+            const n = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode;
+            const k = n.childNodes[r.startOffset];
+            const c = k && /^T[DH]$/.test(k.nodeName) ? k : ed.dom.getParent(n, 'td,th');
+            if (c && body.contains(c) && !cells.includes(c)) cells.push(c);
+          }
+        }
+      } catch (_) {}
+      return cells.length > 1 ? cells : [];
+    }
     function restore() {
       const body = ed.getBody();
+      if (selCells().length) {
+        // Đang chọn nhiều ô: KHÔNG đặt lại vùng chọn (setRng sẽ thu về 1 ô -> định dạng chỉ áp vào ô đầu/cuối).
+        if (!ed.hasFocus()) { try { body.focus({ preventScroll: true }); } catch (_) {} }
+        return;
+      }
       const valid = lastRng && body.contains(lastRng.startContainer) && body.contains(lastRng.endContainer);
       if (!ed.hasFocus()) ed.focus();
       if (valid) { try { ed.selection.setRng(lastRng); } catch (_) {} }
     }
+    // Chuyển ứng dụng: nhớ con trỏ khi rời đi, đặt lại khi quay về (nếu người dùng chưa bấm chuột vào chỗ khác).
+    const rngOk = r => { const b = ed.getBody(); return !!r && b.contains(r.startContainer) && b.contains(r.endContainer); };
+    function useBlurRng() {
+      const r = blurRng;
+      blurRng = null;
+      if (!rngOk(r) || selCells().length) return false;
+      try {
+        const cur = ed.getDoc().getSelection();
+        const c = cur && cur.rangeCount ? cur.getRangeAt(0) : null;
+        if (!c || c.compareBoundaryPoints(Range.START_TO_START, r) !== 0 || c.compareBoundaryPoints(Range.END_TO_END, r) !== 0) ed.selection.setRng(r);
+      } catch (_) {}
+      lastRng = r;
+      return true;
+    }
+    window.addEventListener('blur', () => {
+      if (blurRng) return;
+      captureSel();
+      if (rngOk(lastRng)) blurRng = lastRng.cloneRange();
+    });
+    window.addEventListener('focus', () => {
+      if (!blurRng) return;
+      // Đợi Gecko đặt tiêu điểm xong; nếu trong lúc đó có mousedown thì blurRng đã bị xoá.
+      setTimeout(() => {
+        if (!blurRng) return;
+        const a = ed.getDoc().activeElement;
+        if (a && a !== ed.getBody() && !ed.getBody().contains(a) && a !== ed.getDoc().body) { blurRng = null; return; }
+        useBlurRng();
+      }, 0);
+    });
+    ed.getDoc().addEventListener('mousedown', () => { blurRng = null; }, true);
+    ed.getDoc().addEventListener('keydown', e => {
+      if (!blurRng || ['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+      if ((e.ctrlKey || e.metaKey) && /^[vV]$/.test(e.key)) return;   // Ctrl+V: để sự kiện paste dùng blurRng
+      useBlurRng();                                                      // phím khác: gõ tiếp đúng chỗ cũ
+    }, true);
     function exec(cmd, value, ui) {
       restore();
       ed.execCommand(cmd, !!ui, value);
@@ -115,7 +187,19 @@ var RibbonPen = (function () {
     }
     const q = cmd => { try { return ed.queryCommandState(cmd); } catch (_) { return false; } };
     const qv = cmd => { try { return ed.queryCommandValue(cmd) || ''; } catch (_) { return ''; } };
-    const blocks = () => ed.selection.getSelectedBlocks().filter(b => b !== ed.getBody());
+    const blocks = () => {
+      const cells = selCells();
+      if (cells.length) {
+        // Nhiều ô: mọi khối con trực tiếp trong từng ô; ô không có khối con thì dùng chính ô đó.
+        const out = [];
+        for (const c of cells) {
+          const kids = Array.from(c.children).filter(k => ed.dom.isBlock(k) && !/^(TABLE|UL|OL)$/.test(k.nodeName));
+          out.push(...(kids.length ? kids : [c]));
+        }
+        return out;
+      }
+      return ed.selection.getSelectedBlocks().filter(b => b !== ed.getBody());
+    };
     function styleBlocks(props) {
       restore();
       ed.undoManager.transact(() => {
@@ -342,11 +426,13 @@ var RibbonPen = (function () {
     // Betterbird/Gecko có thể tự xử lý lệnh dán ảnh và chèn vào ĐẦU thư (không theo con trỏ trong vùng soạn).
     // Ở đây ta chặn ở pha capture, ghi nhớ vị trí con trỏ, rồi tự chèn ảnh vào đúng chỗ đó.
     // Văn bản/HTML (có chữ) vẫn do TinyMCE xử lý như bình thường.
-    const rngValid = r => { const b = ed.getBody(); return !!r && b.contains(r.startContainer) && b.contains(r.endContainer); };
+    const rngValid = rngOk;
     ed.getDoc().addEventListener('paste', e => {
       if (e.defaultPrevented) return;
       const origin = e.composedPath ? e.composedPath()[0] : e.target;
       if (origin && origin.closest && origin.closest('input, textarea, select')) return;   // ô nhập trong ribbon: dán bình thường
+      // Vừa quay lại từ ứng dụng khác mà chưa bấm chuột: đưa con trỏ về chỗ cũ TRƯỚC khi TinyMCE/Gecko dán.
+      if (blurRng) useBlurRng();
       const body = ed.getBody();
       const inEditor = !!(e.target && body.contains(e.target));
       if (!inEditor) {
@@ -971,7 +1057,8 @@ var RibbonPen = (function () {
       if (e.shiftKey) return;            // Shift: để menu gốc của Betterbird (gợi ý chính tả…)
       e.preventDefault();
       e.stopImmediatePropagation && e.stopImmediatePropagation();
-      if (!inSelection(e.clientX, e.clientY)) caretAt(e.clientX, e.clientY);
+      const cells = selCells(), tc = ed.dom.getParent(e.target, 'td,th');
+      if (!(cells.length && cells.includes(tc)) && !inSelection(e.clientX, e.clientY)) caretAt(e.clientX, e.clientY);
       captureSel();
       openAt(e.clientX, e.clientY, contextItems(e.target));
     });
@@ -1168,6 +1255,146 @@ var RibbonPen = (function () {
     ed.getBody().addEventListener('load', () => { if (selImg) placeImgBox(); }, true);
     try { new ResizeObserver(() => { if (selImg) placeImgBox(); }).observe(ctx.contentEl); } catch (_) {}
     window.addEventListener('resize', () => { if (selImg) placeImgBox(); });
+
+    // ── Kéo viền bảng để đổi độ rộng cột / chiều cao hàng (như Outlook) ──
+    // Viền giữa hai cột: đổi hai cột kề nhau, bảng giữ nguyên độ rộng. Viền phải cùng: đổi độ rộng bảng.
+    // Viền dưới một hàng: đổi chiều cao hàng đó. Độ rộng ghi bằng px trên ô và bảng (Outlook đọc được).
+    const TBL_HIT = 4, TBL_MIN = 12;
+    let tblHover = null, tblDragging = false;
+    function tblGrid(table) {
+      const rows = Array.from(table.rows).filter(r => r.closest('table') === table);
+      const occ = [], cells = [];
+      rows.forEach((tr, ri) => {
+        occ[ri] = occ[ri] || [];
+        let ci = 0;
+        for (const td of Array.from(tr.cells)) {
+          while (occ[ri][ci]) ci++;
+          const cs = Math.max(1, td.colSpan || 1), rs = Math.max(1, td.rowSpan || 1);
+          cells.push({ td, r: ri, c: ci, cs, rs });
+          for (let y = 0; y < rs; y++) for (let x = 0; x < cs; x++) { (occ[ri + y] = occ[ri + y] || [])[ci + x] = td; }
+          ci += cs;
+        }
+      });
+      const nCols = Math.max(0, ...occ.map(r => r.length));
+      const colRight = new Array(nCols).fill(null);
+      let left = Infinity;
+      for (const k of cells) {
+        const b = k.td.getBoundingClientRect();
+        if (k.c === 0) left = Math.min(left, b.left);
+        const end = k.c + k.cs - 1;
+        if (k.cs === 1 || colRight[end] == null) colRight[end] = k.cs === 1 ? b.right : (colRight[end] ?? b.right);
+      }
+      // Cột không có ô nào kết thúc tại đó (chỉ gặp trong ô gộp): chia đều
+      for (let i = 0; i < nCols; i++) if (colRight[i] == null) {
+        let j = i; while (j < nCols && colRight[j] == null) j++;
+        const a = i ? colRight[i - 1] : left, z = j < nCols ? colRight[j] : table.getBoundingClientRect().right;
+        for (let k = i; k < j; k++) colRight[k] = a + (z - a) * (k - i + 1) / (j - i + 1);
+      }
+      const rowTop = rows.map(r => r.getBoundingClientRect().top), rowBottom = rows.map(r => r.getBoundingClientRect().bottom);
+      return { table, rows, cells, nCols, left, colRight, rowTop, rowBottom };
+    }
+    function tblHit(e, down) {
+      if (tblDragging || painter.on || imgDragging || (!down && e.buttons)) return null;
+      const d = ed.getDoc(), body = ed.getBody();
+      const pick = el => { const t = el && el.closest && el.closest('table'); return t && body.contains(t) && t.isContentEditable !== false ? t : null; };
+      const table = pick(e.target) || pick(d.elementFromPoint(e.clientX - TBL_HIT, e.clientY)) || pick(d.elementFromPoint(e.clientX, e.clientY - TBL_HIT));
+      if (!table) return null;
+      const tb = table.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+      if (x < tb.left - TBL_HIT || x > tb.right + TBL_HIT || y < tb.top - TBL_HIT || y > tb.bottom + TBL_HIT) return null;
+      const g = tblGrid(table);
+      if (y >= tb.top && y <= tb.bottom) {
+        for (let i = 0; i < g.nCols; i++) if (Math.abs(x - g.colRight[i]) <= TBL_HIT) return { kind: 'col', idx: i, g };
+      }
+      if (x >= tb.left && x <= tb.right) {
+        for (let i = 0; i < g.rows.length; i++) if (Math.abs(y - g.rowBottom[i]) <= TBL_HIT) return { kind: 'row', idx: i, g };
+      }
+      return null;
+    }
+    function tblCursor(kind) {
+      const de = ed.getDoc().documentElement;
+      de.classList.toggle('rp-col-resize', kind === 'col');
+      de.classList.toggle('rp-row-resize', kind === 'row');
+    }
+    ed.getDoc().addEventListener('mousemove', e => {
+      if (tblDragging) return;
+      tblHover = tblHit(e);
+      tblCursor(tblHover && tblHover.kind);
+    }, { passive: true });
+    ed.getDoc().addEventListener('mouseleave', () => { if (!tblDragging) { tblHover = null; tblCursor(null); } });
+    ed.getDoc().addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      const hit = tblHit(e, true);
+      if (!hit) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      const g = tblGrid(hit.g.table), table = g.table, win = ed.getWin();
+      const ext = el => {   // phần đệm + viền: chênh lệch giữa khung ô và độ rộng/cao nội dung
+        const cs = win.getComputedStyle(el), b = el.getBoundingClientRect();
+        return { w: b.width - (parseFloat(cs.width) || 0), h: b.height - (parseFloat(cs.height) || 0) };
+      };
+      const extOf = new Map(g.cells.map(k => [k.td, ext(k.td)]));
+      const tblExt = ext(table);
+      const x0 = e.clientX, y0 = e.clientY;
+      const colW = g.colRight.map((r, i) => r - (i ? g.colRight[i - 1] : g.left));
+      const tblW = table.getBoundingClientRect().width;
+      const maxTblW = Math.max(tblW, area().width || tblW);
+      const rowH = g.rows.map((r, i) => g.rowBottom[i] - g.rowTop[i]);
+      const cols = Array.from(table.querySelectorAll(':scope > colgroup > col, :scope > col'));
+      tblDragging = true;
+      ed.getDoc().documentElement.classList.add('rp-tbl-dragging');
+      ed.undoManager.add();
+      const px = v => Math.max(0, Math.round(v)) + 'px';
+      const applyCols = w => {
+        const total = w.reduce((a, b) => a + b, 0) + (tblW - colW.reduce((a, b) => a + b, 0));
+        ed.dom.setStyle(table, 'width', px(total - tblExt.w));
+        table.removeAttribute('width');
+        if (cols.length === g.nCols) cols.forEach((c, i) => { ed.dom.setStyle(c, 'width', px(w[i])); c.removeAttribute('width'); });
+        for (const k of g.cells) {
+          let s = 0; for (let i = k.c; i < k.c + k.cs && i < w.length; i++) s += w[i];
+          ed.dom.setStyle(k.td, 'width', px(s - extOf.get(k.td).w));
+          k.td.removeAttribute('width');
+        }
+      };
+      const applyRow = (ri, hgt) => {
+        const tr = g.rows[ri];
+        ed.dom.setStyle(tr, 'height', px(hgt));
+        tr.removeAttribute('height');
+        for (const k of g.cells) if (k.r === ri && k.rs === 1) {
+          ed.dom.setStyle(k.td, 'height', px(hgt - extOf.get(k.td).h));
+          k.td.removeAttribute('height');
+        }
+      };
+      const apply = ev => {
+        if (hit.kind === 'col') {
+          const i = hit.idx, w = colW.slice();
+          let d = ev.clientX - x0;
+          if (i < g.nCols - 1) {
+            d = Math.max(TBL_MIN - colW[i], Math.min(d, colW[i + 1] - TBL_MIN));
+            w[i] += d; w[i + 1] -= d;
+          } else {
+            d = Math.max(TBL_MIN - colW[i], Math.min(d, maxTblW - tblW));
+            w[i] += d;
+          }
+          applyCols(w);
+        } else {
+          applyRow(hit.idx, Math.max(TBL_MIN, rowH[hit.idx] + ev.clientY - y0));
+        }
+      };
+      const move = ev => { ev.preventDefault(); apply(ev); };
+      const up = ev => {
+        doc.removeEventListener('mousemove', move, true);
+        doc.removeEventListener('mouseup', up, true);
+        apply(ev);
+        tblDragging = false;
+        ed.getDoc().documentElement.classList.remove('rp-tbl-dragging');
+        tblHover = tblHit(ev); tblCursor(tblHover && tblHover.kind);
+        ed.undoManager.add();
+        ed.setDirty(true);
+        ed.dispatch('change');
+        ed.nodeChanged();
+      };
+      doc.addEventListener('mousemove', move, true);
+      doc.addEventListener('mouseup', up, true);
+    }, true);
 
     // ── cập nhật trạng thái ──────────────────────────────────────────────
     let raf = 0;

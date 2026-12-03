@@ -269,7 +269,9 @@
     remove_script_host: false,
     entity_encoding: 'raw',
     browser_spellcheck: true,
-    object_resizing: 'table,div,video,iframe',   // ảnh: RibbonPen tự có tay nắm riêng (ribbon.js)
+    object_resizing: 'div,video,iframe',   // ảnh và bảng: RibbonPen tự có tay nắm/kéo viền riêng (ribbon.js)
+    table_resize_bars: false,              // thanh kéo cột của TinyMCE hầu như không chạy trong Gecko -> dùng bộ kéo viền riêng
+    table_use_colgroups: false,            // độ rộng đặt trên ô (Outlook đọc được), không qua <colgroup>
     extended_valid_elements:
       'blockquote[*],div[*],span[*],pre[*],font[*],img[*],a[*],p[*],table[*],tr[*],td[*],th[*],col[*],colgroup[*]',
     table_default_attributes: { border: '1', cellpadding: '4', cellspacing: '0' },
